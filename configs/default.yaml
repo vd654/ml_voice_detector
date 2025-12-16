@@ -1,0 +1,67 @@
+seed: 42
+output_dir: outputs/default_run
+
+device: "cuda"  # "cuda" oder "cpu"
+
+data:
+  sample_rate: 16000
+  duration_seconds: 4.0
+  num_workers: 4
+  train_datasets:
+    - name: "asvspoof2019_la"
+      root: "/data/asvspoof2019_LA"
+      split: "train"
+      weight: 1.0
+    - name: "wavefake"
+      root: "/data/wavefake"
+      split: "train"
+      weight: 1.0
+  val_datasets:
+    - name: "asvspoof2019_la"
+      root: "/data/asvspoof2019_LA"
+      split: "dev"
+      weight: 1.0
+  test_datasets:
+    - name: "asvspoof2019_la"
+      root: "/data/asvspoof2019_LA"
+      split: "eval"
+      weight: 1.0
+
+features:
+  n_mels: 64
+  n_fft: 1024
+  hop_length: 256
+  win_length: 1024
+  f_min: 20
+  f_max: 7600
+  use_mfcc: false
+  n_mfcc: 20
+
+model:
+  type: "cnn_crnn"
+  cnn_channels: [32, 64, 128]
+  cnn_kernel_sizes: [3, 3, 3]
+  cnn_pools: [2, 2, 2]
+  rnn_hidden_size: 128
+  rnn_num_layers: 1
+  dropout: 0.3
+
+train:
+  batch_size: 32
+  num_epochs: 20
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  optimizer: "adam"
+  scheduler: "none"  # "none", "cosine", "step"
+  mixed_precision: true
+  grad_clip_norm: 5.0
+  val_interval: 1
+
+eval:
+  batch_size: 64
+
+logging:
+  tensorboard_dir: "runs"
+  log_interval: 50
+
+
